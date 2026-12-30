@@ -1,0 +1,12 @@
+.DS_Store
+
+**/.claude/settings.local.json
+
+# Claude Code / superpowers — spec- og plandokumenter er arbeidsnotater,
+# ikke leveranser. Holdes lokalt så de ikke havner i PR-er.
+**/docs/superpowers/
+
+# direnv: lokale miljøfiler (fra ~/.config/git/ignore, som git ikke leser når core.excludesfile er satt)
+**/.envrc
+**/.envrc.local
+.direnv/

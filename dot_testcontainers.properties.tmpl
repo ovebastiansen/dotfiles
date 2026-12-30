@@ -1,0 +1,4 @@
+# Testcontainers via socktainer (Docker-API foran Apple container), leses også av IDE-er.
+# Ryuk støttes ikke av socktainer, så containere fra avbrutte kjøringer må ryddes manuelt.
+docker.host=unix://{{ .chezmoi.homeDir }}/.socktainer/container.sock
+ryuk.disabled=true

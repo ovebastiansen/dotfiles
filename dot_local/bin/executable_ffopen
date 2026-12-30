@@ -1,0 +1,5 @@
+#!/bin/sh
+# ffopen <container> <url> → åpner url i en Firefox-container (krever utvidelsen «Open external links in a container»)
+[ $# -eq 2 ] || { echo "bruk: ffopen <container> <url>" >&2; exit 1; }
+enc=$(python3 -c 'import sys,urllib.parse;print(urllib.parse.quote(sys.argv[1],safe=""))' "$2")
+open -a Firefox "ext+container:name=$1&url=$enc"

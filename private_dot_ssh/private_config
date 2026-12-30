@@ -1,0 +1,11 @@
+# Styrt av chezmoi (github.com/ovebastiansen/dotfiles).
+# Lokale verter (hjemmenett, hytta, egne maskiner) ligger i ~/.ssh/config.local, som ikke er i repoet.
+# Secretive: nøklene ligger i Secure Enclave, kun offentlige nøkler på disk (lages per maskin).
+Include ~/.ssh/config.local
+
+Host github.com
+  Hostname ssh.github.com
+  Port 443
+  IdentityAgent ~/Library/Containers/com.maxgoedjen.Secretive.SecretAgent/Data/socket.ssh
+  IdentityFile ~/.ssh/secretive-github.pub
+  IdentitiesOnly yes

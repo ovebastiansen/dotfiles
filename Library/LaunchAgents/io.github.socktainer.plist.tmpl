@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!-- Egen LaunchAgent fordi «brew services» setter HOME til Homebrew-katalogen og legger socketen feil -->
+<plist version="1.0">
+<dict>
+  <key>Label</key>
+  <string>io.github.socktainer</string>
+  <key>ProgramArguments</key>
+  <array>
+    <string>/opt/homebrew/bin/socktainer</string>
+    <!-- Følg Macens DNS (også VPN); standarden svarer ikke fra egendefinerte nettverk -->
+    <string>--dns-upstream</string>
+    <string>auto</string>
+  </array>
+  <key>EnvironmentVariables</key>
+  <dict>
+    <key>PATH</key>
+    <string>/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin</string>
+  </dict>
+  <key>RunAtLoad</key>
+  <true/>
+  <key>KeepAlive</key>
+  <true/>
+  <key>StandardOutPath</key>
+  <string>{{ .chezmoi.homeDir }}/Library/Logs/socktainer.log</string>
+  <key>StandardErrorPath</key>
+  <string>{{ .chezmoi.homeDir }}/Library/Logs/socktainer.log</string>
+</dict>
+</plist>

@@ -1,0 +1,46 @@
+#!/bin/sh
+# Rydder opp etter Testcontainers: containere, nettverk og volumer merket org.testcontainers=true.
+# Trengs fordi Ryuk er slått av med socktainer, så avbrutte testkjøringer lar ting ligge igjen.
+#
+#   tc-cleanup        vis hva som finnes og spør før sletting
+#   tc-cleanup -n     bare vis (dry run)
+#   tc-cleanup -y     slett uten å spørre
+set -eu
+
+LABEL="label=org.testcontainers=true"
+dry=0
+yes=0
+while getopts "nyh" opt; do
+  case "$opt" in
+    n) dry=1 ;;
+    y) yes=1 ;;
+    *) sed -n '2,8s/^# \{0,1\}//p' "$0"; exit 0 ;;
+  esac
+done
+
+containers=$(docker ps -aq --filter "$LABEL")
+networks=$(docker network ls -q --filter "$LABEL")
+volumes=$(docker volume ls -q --filter "$LABEL")
+
+if [ -z "$containers$networks$volumes" ]; then
+  echo "Ingenting å rydde."
+  exit 0
+fi
+
+[ -n "$containers" ] && { echo "Containere:"; docker ps -a --filter "$LABEL" --format '  {{.Names}}  {{.Image}}  {{.Status}}'; }
+[ -n "$networks" ] && { echo "Nettverk:"; docker network ls --filter "$LABEL" --format '  {{.Name}}'; }
+[ -n "$volumes" ] && { echo "Volumer:"; docker volume ls --filter "$LABEL" --format '  {{.Name}}'; }
+
+[ "$dry" -eq 1 ] && exit 0
+
+if [ "$yes" -ne 1 ]; then
+  printf "Slette alt over? [y/N] "
+  read -r svar
+  case "$svar" in y|Y|j|J) ;; *) echo "Avbrutt."; exit 1 ;; esac
+fi
+
+# Containere først, ellers er nettverk og volumer fortsatt i bruk
+[ -n "$containers" ] && echo "$containers" | xargs docker rm -f >/dev/null
+[ -n "$networks" ] && echo "$networks" | xargs docker network rm >/dev/null
+[ -n "$volumes" ] && echo "$volumes" | xargs docker volume rm >/dev/null
+echo "Ryddet."

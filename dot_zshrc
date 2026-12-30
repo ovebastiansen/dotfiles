@@ -1,0 +1,79 @@
+# Styrt av chezmoi (github.com/ovebastiansen/dotfiles). Endre med `chezmoi edit ~/.zshrc`.
+# Jobbspesifikt (interne navn, miljøer, clustre) ligger i ~/.config/zsh/*.zsh,
+# som lastes nedenfor men ikke ligger i repoet. Maskinlokalt kan også legges i ~/.zshrc.local.
+
+# ── Fullføring ──
+if type brew &>/dev/null; then
+  FPATH="$(brew --prefix)/share/zsh/site-functions:${FPATH}"
+fi
+autoload -Uz compinit && compinit
+autoload bashcompinit && bashcompinit
+[[ -r "$(brew --prefix 2>/dev/null)/etc/bash_completion.d/az" ]] && source "$(brew --prefix)/etc/bash_completion.d/az"
+zstyle ':completion:*' menu select                   # Tab-meny med piltaster
+zstyle ':completion:*' matcher-list 'm:{a-z}={A-Z}'  # Uavhengig av store og små bokstaver
+
+# ── Prompt ──
+command -v oh-my-posh &>/dev/null && [[ -r ~/ohmyposhv3-v2.json ]] && eval "$(oh-my-posh init zsh --config ~/ohmyposhv3-v2.json)"
+PROMPT='%F{green}%n@%m%f:%F{blue}%~%f $ '
+
+# ── Jobb og maskinlokalt (ikke i repoet) ──
+for f in ~/.config/zsh/*.zsh(N); do source "$f"; done
+[[ -r ~/.zshrc.local ]] && source ~/.zshrc.local
+
+# ── Verktøy ──
+# Node og andre runtimes via mise (leser også .nvmrc)
+command -v mise &>/dev/null && eval "$(mise activate zsh)"
+
+# NuGet-tokens hentes ved hvert kall, så ingenting ligger i klartekst i nuget.config:
+#   GitHub Packages: kortlivet token fra gh (krever «gh auth login» med read:packages)
+#   Azure DevOps:    PAT fra nøkkelringen (tjeneste «ado-pat»), hvis den finnes
+# ~/.nuget/NuGet/NuGet.Config peker på %GH_PACKAGES_TOKEN% og %ADO_PACKAGES_TOKEN%.
+dotnet() {
+  GH_PACKAGES_TOKEN="$(gh auth token 2>/dev/null)" \
+  ADO_PACKAGES_TOKEN="$(security find-generic-password -s ado-pat -w 2>/dev/null)" \
+    command dotnet "$@"
+}
+
+# ── Aliaser ──
+alias ll="ls -lAhF"
+alias la="ls -A"
+alias l="ls -CF"
+alias ci="code-insiders ."
+
+# ── Historikk ──
+HISTFILE=~/.zsh_history
+HISTSIZE=10000
+SAVEHIST=10000
+setopt SHARE_HISTORY          # Del historikk mellom terminaler
+setopt HIST_IGNORE_DUPS       # Ikke lagre duplikater etter hverandre
+setopt HIST_IGNORE_ALL_DUPS   # Fjern eldre duplikater
+setopt HIST_FIND_NO_DUPS      # Ikke vis duplikater ved søk
+setopt HIST_REDUCE_BLANKS     # Fjern unødvendige mellomrom
+setopt APPEND_HISTORY         # Legg til i stedet for å overskrive
+
+# Skriv starten på en kommando, trykk pil opp/ned for å søke
+autoload -U up-line-or-beginning-search down-line-or-beginning-search
+zle -N up-line-or-beginning-search
+zle -N down-line-or-beginning-search
+bindkey "^[[A" up-line-or-beginning-search   # Pil opp
+bindkey "^[[B" down-line-or-beginning-search # Pil ned
+bindkey '^R' history-incremental-search-backward   # Overstyres av atuin hvis installert
+
+# ── Diverse ──
+setopt AUTO_CD                # Skriv bare mappenavn for å gå dit
+setopt CORRECT                # Foreslå rettelser ved skrivefeil
+export EDITOR="code"
+export KUBE_EDITOR="code-insiders --wait"   # kubectl edit og k9s må vente til fila lukkes
+export LANG="en_US.UTF-8"
+
+# ── Søk og navigasjon ──
+# fzf før atuin, så atuin beholder Ctrl+R (fzf gir Ctrl+T for filer og Alt+C for mapper)
+command -v fzf &>/dev/null && source <(fzf --zsh)
+
+if [[ -r "$HOME/.atuin/bin/env" ]]; then
+  . "$HOME/.atuin/bin/env"
+  eval "$(atuin init zsh)"
+fi
+
+# zoxide: «z <del av mappenavn>» hopper dit. Må stå sist.
+command -v zoxide &>/dev/null && eval "$(zoxide init zsh)"
