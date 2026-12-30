@@ -1,0 +1,17 @@
+#!/bin/sh
+# Oppdaterer alle Homebrew-pakker. Ble AeroSpace oppgradert, startes den på nytt,
+# ellers mister den gamle prosessen kontakten med de nye filene (vinduer plasseres ikke).
+set -e
+
+for_aerospace=$(brew list --cask --versions aerospace 2>/dev/null || true)
+
+brew update
+brew upgrade "$@"
+
+etter_aerospace=$(brew list --cask --versions aerospace 2>/dev/null || true)
+if [ "$for_aerospace" != "$etter_aerospace" ] && pgrep -qf AeroSpace.app; then
+  echo "AeroSpace oppgradert ($for_aerospace -> $etter_aerospace), starter på nytt"
+  osascript -e 'quit app "AeroSpace"'
+  sleep 2
+  open -a AeroSpace
+fi

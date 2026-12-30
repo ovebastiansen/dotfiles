@@ -1,0 +1,87 @@
+[user]
+	name = Ove Bastiansen
+	email = ovebastiansen@outlook.com
+{{- if eq .chezmoi.os "darwin" }}
+	signingkey = {{ .chezmoi.homeDir }}/.ssh/secretive-github.pub
+{{- end }}
+
+# Jobb-e-post velges etter mappe ...
+[includeIf "gitdir/i:~/repos/hurtigruten/"]
+	path = ~/.gitconfig-hurtigruten
+[includeIf "gitdir/i:~/repos/travelhx/"]
+	path = ~/.gitconfig-hurtigruten
+[includeIf "gitdir/i:~/repos/stortinget/"]
+	path = ~/.gitconfig-stortinget
+{{- if eq .chezmoi.os "windows" }}
+[includeIf "gitdir/i:d:/hurtigruten/"]
+	path = ~/.gitconfig-hurtigruten
+[includeIf "gitdir/i:c:/source/"]
+	path = ~/.gitconfig-stortinget
+{{- end }}
+
+# ... og etter remote, for kloner utenfor mappene over (midlertidige kloner, worktrees andre steder).
+# Stortinget-orgene krever @stortinget.no som commit-e-post.
+[includeIf "hasconfig:remote.*.url:https://github.com/hurtigruten/**"]
+	path = ~/.gitconfig-hurtigruten
+[includeIf "hasconfig:remote.*.url:git@github.com:hurtigruten/**"]
+	path = ~/.gitconfig-hurtigruten
+[includeIf "hasconfig:remote.*.url:https://github.com/TravelHX/**"]
+	path = ~/.gitconfig-hurtigruten
+[includeIf "hasconfig:remote.*.url:git@github.com:TravelHX/**"]
+	path = ~/.gitconfig-hurtigruten
+[includeIf "hasconfig:remote.*.url:https://github.com/stortinget/**"]
+	path = ~/.gitconfig-stortinget
+[includeIf "hasconfig:remote.*.url:git@github.com:stortinget/**"]
+	path = ~/.gitconfig-stortinget
+[includeIf "hasconfig:remote.*.url:https://dev.azure.com/stortinget/**"]
+	path = ~/.gitconfig-stortinget
+[includeIf "hasconfig:remote.*.url:https://*@dev.azure.com/stortinget/**"]
+	path = ~/.gitconfig-stortinget
+[includeIf "hasconfig:remote.*.url:git@ssh.dev.azure.com:v3/stortinget/**"]
+	path = ~/.gitconfig-stortinget
+
+[alias]
+	co = checkout
+	br = branch
+	ci = commit
+	st = status
+[init]
+	defaultBranch = main
+[push]
+	autoSetupRemote = true
+[pull]
+	rebase = true
+[fetch]
+	prune = true
+[rerere]
+	enabled = true
+[diff]
+	algorithm = histogram
+[merge]
+	conflictstyle = zdiff3
+{{- if eq .chezmoi.os "windows" }}
+[core]
+	editor = code-insiders --wait
+	longpaths = true
+{{- end }}
+{{- if eq .chezmoi.os "darwin" }}
+[core]
+	excludesfile = ~/.gitignore_global
+	pager = delta
+[interactive]
+	diffFilter = delta --color-only
+[delta]
+	navigate = true
+	line-numbers = true
+
+# Signering med Secretive-nøkkel (Secure Enclave)
+[gpg]
+	format = ssh
+[gpg "ssh"]
+	program = {{ .chezmoi.homeDir }}/.local/bin/ssh-keygen-secretive
+	allowedSignersFile = {{ .chezmoi.homeDir }}/.ssh/allowed_signers
+[commit]
+	gpgsign = true
+[tag]
+	forceSignAnnotated = false
+{{- end }}

@@ -1,0 +1,262 @@
+# AeroSpace-konfig, tilpasset norsk Mac-tastatur.
+# Original: aerospace.toml.bak-2026-12-07
+# Dokumentasjon: https://nikitabobko.github.io/AeroSpace/guide
+
+config-version = 2
+after-startup-command = []
+start-at-login = true
+
+enable-normalization-flatten-containers = true
+enable-normalization-opposite-orientation-for-nested-containers = true
+
+accordion-padding = 30
+default-root-container-layout = 'tiles'
+default-root-container-orientation = 'auto'
+
+# Musepekeren følger med når fokus bytter skjerm
+on-focused-monitor-changed = ['move-mouse monitor-lazy-center']
+
+automatically-unhide-macos-hidden-apps = false
+
+# Arbeidsflater:
+#   1 terminal (iTerm/herdr)   2 editor (VS Code)   3 nettleser
+#   4 flytende verktøy (GitKraken, Claude, ChatGPT, PDF, VPN o.l.)   5 fjernskrivebord (Windows App)
+#   6, p, å, æ, ø ledige (til apper du bare bruker en stund)
+#   t Teams   o Outlook/kalender   s Slack   m musikk og privat
+persistent-workspaces = ["1", "2", "3", "4", "5", "6", "p", "aa", "ae", "oe", "t", "o", "s", "m"]
+
+on-mode-changed = []
+
+# Tastenavn under er fysiske posisjoner på et amerikansk tastatur. På norsk Mac-tastatur:
+#   minus = «+»-tasten, equal = «´»-tasten, slash = «-»-tasten, semicolon = «Ø»-tasten,
+#   quote = «Æ»-tasten, leftSquareBracket = «Å»-tasten.
+# ⌥´ (backtick), ⌥- (tankestrek) og ⌥8/⌥9 ([ ] { }) er bevisst holdt frie.
+# ⌥4 (€), ⌥Ø/⌥Æ (ö/ä) og ⌥P/⌥Å (π/˙) er brukt av arbeidsflater.
+[key-mapping]
+    preset = 'qwerty'
+
+[gaps]
+    inner.horizontal = 5
+    inner.vertical =   5
+    outer.left =       5
+    outer.bottom =     5
+    outer.top =        5
+    outer.right =      5
+
+[mode.main.binding]
+    # Layout: ⌥, veksler fliser/trekkspill, ⌥⇧, veksler vannrett/loddrett
+    alt-comma = 'layout tiles accordion'
+    alt-shift-comma = 'layout horizontal vertical'
+    alt-f = 'fullscreen'
+
+    # Fokus mellom vinduer
+    alt-h = 'focus --boundaries-action wrap-around-the-workspace left'
+    alt-j = 'focus --boundaries-action wrap-around-the-workspace down'
+    alt-k = 'focus --boundaries-action wrap-around-the-workspace up'
+    alt-l = 'focus --boundaries-action wrap-around-the-workspace right'
+
+    # Gå gjennom alle vinduer på arbeidsflaten uansett retning: ⌥N neste, ⌥⇧N forrige
+    alt-n = 'focus --wrap-around dfs-next'
+    alt-shift-n = 'focus --wrap-around dfs-prev'
+
+    # Flytt vindu
+    alt-shift-h = 'move left'
+    alt-shift-j = 'move down'
+    alt-shift-k = 'move up'
+    alt-shift-l = 'move right'
+
+    # Størrelse: ⌥+ større, ⌥⇧+ (?-tasten) mindre
+    alt-minus = 'resize smart +50'
+    alt-shift-minus = 'resize smart -50'
+
+    # Bytt arbeidsflate
+    alt-1 = 'workspace 1'
+    alt-2 = 'workspace 2'
+    alt-3 = 'workspace 3'
+    alt-4 = 'workspace 4'
+    alt-5 = 'workspace 5'
+    alt-6 = 'workspace 6'
+    alt-p = 'workspace p'
+    alt-leftSquareBracket = 'workspace aa'
+    alt-quote = 'workspace ae'
+    alt-semicolon = 'workspace oe'
+    alt-t = 'workspace t'
+    alt-o = 'workspace o'
+    alt-s = 'workspace s'
+    alt-m = 'workspace m'
+
+    # Send vindu til arbeidsflate
+    alt-shift-1 = 'move-node-to-workspace 1'
+    alt-shift-2 = 'move-node-to-workspace 2'
+    alt-shift-3 = 'move-node-to-workspace 3'
+    alt-shift-4 = 'move-node-to-workspace 4'
+    alt-shift-5 = 'move-node-to-workspace 5'
+    alt-shift-6 = 'move-node-to-workspace 6'
+    alt-shift-p = 'move-node-to-workspace p'
+    alt-shift-leftSquareBracket = 'move-node-to-workspace aa'
+    alt-shift-quote = 'move-node-to-workspace ae'
+    alt-shift-semicolon = 'move-node-to-workspace oe'
+    alt-shift-t = 'move-node-to-workspace t'
+    alt-shift-o = 'move-node-to-workspace o'
+    alt-shift-s = 'move-node-to-workspace s'
+    alt-shift-m = 'move-node-to-workspace m'
+
+    # Forrige arbeidsflate
+    alt-tab = 'workspace-back-and-forth'
+
+    # Skjermer: ⌃⌥H/L flytter fokus, ⌃⌥⇧H/L sender vinduet, ⌥⇧Tab sender hele arbeidsflaten
+    alt-ctrl-h = 'focus-monitor --wrap-around left'
+    alt-ctrl-l = 'focus-monitor --wrap-around right'
+    alt-ctrl-shift-h = 'move-node-to-monitor --wrap-around --focus-follows-window left'
+    alt-ctrl-shift-l = 'move-node-to-monitor --wrap-around --focus-follows-window right'
+    alt-shift-tab = 'move-workspace-to-monitor --wrap-around next'
+
+    # Service-modus: ⌥⇧Enter, deretter én tast
+    alt-shift-enter = 'mode service'
+
+[mode.service.binding]
+    esc = ['reload-config', 'mode main']
+    r = ['flatten-workspace-tree', 'mode main'] # nullstill layout
+    f = ['layout floating tiling', 'mode main'] # flytende/flislagt
+    backspace = ['close-all-windows-but-current', 'mode main']
+    g = ['exec-and-forget ~/.config/aerospace/m-rutenett.sh', 'mode main'] # 2x2-rutenett på M
+
+    alt-shift-h = ['join-with left', 'mode main']
+    alt-shift-j = ['join-with down', 'mode main']
+    alt-shift-k = ['join-with up', 'mode main']
+    alt-shift-l = ['join-with right', 'mode main']
+
+# Skjermtildeling. Første mønster som treffer vinner. Tekst er regex mot skjermnavnet,
+# et tall uten fnutter er skjermens plass fra venstre (1, 2, 3).
+#   Hjemme (lokket lukket): EV3240X (hoved, 32") og EV2785 (27")
+#   Stortinget: Mac (venstre: S, M), DELL P2725DE (hoved, midten: 1, 2, 3), DELL P2725DE (høyre, plass 3: 4, 5, T, O)
+#   Bare Mac: alt på Mac-skjermen
+# Ledige arbeidsflater (6, p, å, æ, ø) har ingen fast skjerm og åpnes der fokus er.
+[workspace-to-monitor-force-assignment]
+    1 = 'main'
+    2 = 'main'
+    3 = 'main'
+    4 = ['EV2785', 3, 'secondary']
+    5 = ['EV3240X', 3, 'main']
+    t = ['EV2785', 3, 'built-in', 'secondary']
+    o = ['EV2785', 3, 'built-in', 'secondary']
+    s = ['built-in', 'EV2785', 'secondary']
+    m = ['built-in', 'EV2785', 'secondary']
+
+# --- Faste plasser for apper (gjelder nye vinduer). Første treff vinner. ---
+
+# Dialoger flyter der de åpnes; småverktøy flyter på 4
+[[on-window-detected]]
+    if.app-id = 'com.microsoft.rdc.macos'
+    if.window-title-regex-substring = 'Windows Security|BBar'
+    run = 'layout floating'
+
+[[on-window-detected]]
+    if.app-id = 'com.apple.finder'
+    run = 'layout floating'
+
+[[on-window-detected]]
+    if.app-id = 'com.apple.Preview'
+    run = 'layout floating'
+
+[[on-window-detected]]
+    if.app-id = 'com.microsoft.AzureVpnMac'
+    run = ['layout floating', 'move-node-to-workspace 4']
+
+[[on-window-detected]]
+    if.app-id = 'com.ui.uid.standard-desktop'
+    run = ['layout floating', 'move-node-to-workspace 4']
+
+[[on-window-detected]]
+    if.app-id = 'com.apple.ScreenContinuity'
+    run = ['layout floating', 'move-node-to-workspace 4']
+
+[[on-window-detected]]
+    if.app-id = 'com.apple.systempreferences'
+    run = 'layout floating'
+
+[[on-window-detected]]
+    if.app-id = 'com.apple.AppStore'
+    run = ['layout floating', 'move-node-to-workspace 4']
+
+# 1 terminal
+[[on-window-detected]]
+    if.app-id = 'com.googlecode.iterm2'
+    run = 'move-node-to-workspace 1'
+
+# 2 editor
+[[on-window-detected]]
+    if.app-id = 'com.microsoft.VSCodeInsiders'
+    run = 'move-node-to-workspace 2'
+
+[[on-window-detected]]
+    if.app-id = 'com.microsoft.VSCode'
+    run = 'move-node-to-workspace 2'
+
+# 3 nettleser
+[[on-window-detected]]
+    if.app-id = 'org.mozilla.firefox'
+    run = 'move-node-to-workspace 3'
+
+[[on-window-detected]]
+    if.app-id = 'com.google.Chrome'
+    run = 'move-node-to-workspace 3'
+
+[[on-window-detected]]
+    if.app-id = 'com.microsoft.edgemac'
+    run = 'move-node-to-workspace 3'
+
+# 4 flytende verktøy
+[[on-window-detected]]
+    if.app-id = 'com.axosoft.gitkraken'
+    run = ['layout floating', 'move-node-to-workspace 4']
+
+[[on-window-detected]]
+    if.app-id = 'com.anthropic.claudefordesktop'
+    run = ['layout floating', 'move-node-to-workspace 4']
+
+[[on-window-detected]]
+    if.app-id = 'com.openai.codex'
+    run = ['layout floating', 'move-node-to-workspace 4']
+
+[[on-window-detected]]
+    if.app-id = 'com.adobe.Acrobat.Pro'
+    run = ['layout floating', 'move-node-to-workspace 4']
+
+# 5 fjernskrivebord
+[[on-window-detected]]
+    if.app-id = 'com.microsoft.rdc.macos'
+    run = 'move-node-to-workspace 5'
+
+# t, o, s, m
+[[on-window-detected]]
+    if.app-id = 'com.microsoft.teams2'
+    run = 'move-node-to-workspace t'
+
+[[on-window-detected]]
+    if.app-id = 'com.microsoft.Outlook'
+    run = 'move-node-to-workspace o'
+
+[[on-window-detected]]
+    if.app-id = 'com.apple.iCal'
+    run = 'move-node-to-workspace o'
+
+[[on-window-detected]]
+    if.app-id = 'com.tinyspeck.slackmacgap'
+    run = 'move-node-to-workspace s'
+
+[[on-window-detected]]
+    if.app-id = 'com.spotify.client'
+    run = 'move-node-to-workspace m'
+
+[[on-window-detected]]
+    if.app-id = 'com.apple.MobileSMS'
+    run = 'move-node-to-workspace m'
+
+[[on-window-detected]]
+    if.app-id = 'net.whatsapp.WhatsApp'
+    run = 'move-node-to-workspace m'
+
+[[on-window-detected]]
+    if.app-id = 'com.hnc.Discord'
+    run = 'move-node-to-workspace m'

@@ -1,11 +1,25 @@
 vsconfig
-{{ if eq .chezmoi.os "linux" -}}
-*.ps1
+Brewfile
+README.md
 
-{{ else if eq .chezmoi.os "darwin" -}}
-*.ps1
+{{ if ne .chezmoi.os "darwin" -}}
+# Kun macOS
+.config/aerospace
+.local/bin/ssh-keygen-secretive
+.gitignore_global
+.ssh/config
+.zshrc
+{{- end }}
 
-{{ else if eq .chezmoi.os "windows" -}}
+{{ if ne .chezmoi.os "linux" -}}
+# authorized_keys (alle GitHub-nøkler) trengs bare på servere
+.ssh/authorized_keys
+{{- end }}
+
+{{ if ne .chezmoi.os "windows" -}}
+AppData
+*.ps1
+.powershell_profile.ps1
+{{- else -}}
 *.sh
-
-{{ end -}}
+{{- end }}

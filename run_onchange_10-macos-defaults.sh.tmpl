@@ -1,0 +1,24 @@
+{{ if eq .chezmoi.os "darwin" -}}
+#!/bin/sh
+# macOS-innstillinger for utvikling. Kjøres på nytt når fila endres.
+# Tastaturrepetisjon krever ny innlogging.
+set -e
+
+# Rask tastaturrepetisjon, og hold inne tast for å gjenta i stedet for aksentmeny
+defaults write -g KeyRepeat -int 2
+defaults write -g InitialKeyRepeat -int 15
+defaults write -g ApplePressAndHoldEnabled -bool false
+
+# Finder: vis skjulte filer og stilinje
+defaults write com.apple.finder AppleShowAllFiles -bool true
+defaults write com.apple.finder ShowPathbar -bool true
+
+# Skjermbilder i egen mappe
+mkdir -p "$HOME/Pictures/Screenshots"
+defaults write com.apple.screencapture location -string "$HOME/Pictures/Screenshots"
+
+# AeroSpace: anbefalt med flere skjermer («Skjermer har separate områder» av, krever ny innlogging)
+defaults write com.apple.spaces spans-displays -bool true
+
+killall Finder SystemUIServer 2>/dev/null || true
+{{ end -}}
