@@ -25,4 +25,5 @@ AppData
 .powershell_profile.ps1
 {{- else -}}
 *.sh
+.local/bin/tc-cleanup
 {{- end }}
