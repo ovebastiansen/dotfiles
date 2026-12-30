@@ -5,6 +5,9 @@ README.md
 {{ if ne .chezmoi.os "darwin" -}}
 # Kun macOS
 .config/aerospace
+.config/container
+.testcontainers.properties
+Library
 .local/bin/ssh-keygen-secretive
 .gitignore_global
 .ssh/config

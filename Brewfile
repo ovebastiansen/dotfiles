@@ -23,6 +23,9 @@ brew "chezmoi"
 brew "cilium-cli"
 # Load/unload environment variables based on $PWD
 brew "direnv"
+brew "docker"
+# Isolated development environments using Docker
+brew "docker-compose"
 # Simple, fast and user-friendly alternative to find
 brew "fd"
 # Play, record, convert, and stream select audio and video codecs
@@ -59,6 +62,8 @@ brew "opentofu"
 brew "postgresql@17", link: true
 # Framework for managing multi-language pre-commit hooks
 brew "pre-commit"
+# Docker-compatible REST API on top of Apple container
+brew "socktainer"
 # Microsoft SQL Server command-line interface
 brew "sqlcmd"
 # Send macOS User Notifications from the command-line

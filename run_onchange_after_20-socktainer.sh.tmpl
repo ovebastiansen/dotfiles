@@ -1,0 +1,10 @@
+{{ if eq .chezmoi.os "darwin" -}}
+#!/bin/sh
+# Laster socktainer-agenten på nytt når plist endres.
+# plist-hash: {{ include "Library/LaunchAgents/io.github.socktainer.plist.tmpl" | sha256sum }}
+set -e
+plist="$HOME/Library/LaunchAgents/io.github.socktainer.plist"
+[ -x /opt/homebrew/bin/socktainer ] || exit 0
+launchctl bootout "gui/$(id -u)" "$plist" 2>/dev/null || true
+launchctl bootstrap "gui/$(id -u)" "$plist"
+{{ end -}}

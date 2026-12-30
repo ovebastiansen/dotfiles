@@ -1,0 +1,4 @@
+# Apple container (config.toml, container 1.8+).
+# SQL Server i Testcontainers krever minst 2 GB; standarden er 1 GB.
+[container]
+memory = "3gb"
