@@ -21,11 +21,15 @@ brew "caddy", restart_service: :changed
 brew "chezmoi"
 # CLI to install, manage & troubleshoot Kubernetes clusters running Cilium
 brew "cilium-cli"
+# Tool for interacting with remote images and registries (henter private images til Apple container)
+brew "crane"
 # Load/unload environment variables based on $PWD
 brew "direnv"
 brew "docker"
 # Isolated development environments using Docker
 brew "docker-compose"
+# macOS Keychain helper for Docker credentials
+brew "docker-credential-helper"
 # Simple, fast and user-friendly alternative to find
 brew "fd"
 # Play, record, convert, and stream select audio and video codecs
