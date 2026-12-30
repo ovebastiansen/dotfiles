@@ -9,6 +9,7 @@ README.md
 .testcontainers.properties
 Library
 .local/bin/ssh-keygen-secretive
+.local/bin/ffopen
 .gitignore_global
 .ssh/config
 .zshrc
