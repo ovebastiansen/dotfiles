@@ -21,6 +21,8 @@ brew "caddy", restart_service: :changed
 brew "chezmoi"
 # CLI to install, manage & troubleshoot Kubernetes clusters running Cilium
 brew "cilium-cli"
+# Create and run Linux containers using lightweight virtual machines (oppgraderes parvis med socktainer av brewup)
+brew "container"
 # Tool for interacting with remote images and registries (henter private images til Apple container)
 brew "crane"
 # Load/unload environment variables based on $PWD

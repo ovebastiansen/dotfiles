@@ -3,6 +3,15 @@
 # ellers mister den gamle prosessen kontakten med de nye filene (vinduer plasseres ikke).
 set -e
 
+# socktainer bygges mot én container-versjon, så de to holdes låst og oppgraderes
+# bare sammen, når begge har samme major.minor tilgjengelig.
+par="container socktainer"
+for p in $par; do
+  if brew list --versions "$p" >/dev/null 2>&1 && ! brew list --pinned | grep -qx "$p"; then
+    brew pin "$p"
+  fi
+done
+
 for_aerospace=$(brew list --cask --versions aerospace 2>/dev/null || true)
 
 brew update
@@ -15,3 +24,38 @@ if [ "$for_aerospace" != "$etter_aerospace" ] && pgrep -qf AeroSpace.app; then
   sleep 2
   open -a AeroSpace
 fi
+
+oppgrader_par() {
+  brew list --versions container >/dev/null 2>&1 && brew list --versions socktainer >/dev/null 2>&1 || return 0
+
+  # «navn installert tilgjengelig» per linje
+  versjoner=$(brew info --json=v2 $par | jq -r '.formulae[] | "\(.name) \(.installed[0].version) \(.versions.stable)"')
+  c_har=$(echo "$versjoner" | awk '$1=="container"{print $2}')
+  c_ny=$(echo "$versjoner" | awk '$1=="container"{print $3}')
+  s_har=$(echo "$versjoner" | awk '$1=="socktainer"{print $2}')
+  s_ny=$(echo "$versjoner" | awk '$1=="socktainer"{print $3}')
+
+  [ "$c_har" = "$c_ny" ] && [ "$s_har" = "$s_ny" ] && return 0
+
+  if [ "${c_ny%.*}" != "${s_ny%.*}" ]; then
+    echo "container $c_ny og socktainer $s_ny passer ikke sammen ennå, beholder $c_har/$s_har"
+    return 0
+  fi
+
+  if [ -n "$(container ls -q 2>/dev/null)" ]; then
+    echo "container $c_ny og socktainer $s_ny er klare, men containere kjører."
+    echo "Stopp dem (docker compose down) og kjør brewup igjen."
+    return 0
+  fi
+
+  echo "Oppgraderer container $c_har -> $c_ny og socktainer $s_har -> $s_ny"
+  brew unpin $par
+  brew upgrade $par || { brew pin $par; return 1; }
+  brew pin $par
+
+  # Den gamle apiserveren og socktainer-prosessen kjører ellers videre på gamle filer
+  container system stop
+  container system start
+  launchctl kickstart -k "gui/$(id -u)/io.github.socktainer" 2>/dev/null || true
+}
+oppgrader_par
